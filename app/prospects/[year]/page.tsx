@@ -1,47 +1,49 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getProspectsByYear, getAvailableYears } from '@/lib/prospects'
-import ProspectsGrid from '@/components/ProspectsGrid'
+import Board from '@/components/Board'
+import { getAvailableYears, getProspectsByYear, groupByPosition, summarize } from '@/lib/prospects'
 
 interface Props {
   params: Promise<{ year: string }>
 }
 
-export async function generateStaticParams() {
-  const years = getAvailableYears()
-  return years.map((year) => ({ year: String(year) }))
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return getAvailableYears().map((year) => ({ year: String(year) }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { year } = await params
   return {
-    title: `${year} NFL Draft Prospects`,
-    description: `Scouting reports and grades for every ${year} NFL Draft prospect. Complete big board with combine data.`,
+    title: `${year} NFL Draft Big Board`,
+    description: `Every ${year} NFL Draft prospect we're scouting, with grades, measurements and reports.`,
   }
 }
 
-export default async function YearProspectsPage({ params }: Props) {
-  const { year } = await params
-  const yearNum = parseInt(year, 10)
-  if (isNaN(yearNum)) notFound()
+export default async function BoardPage({ params }: Props) {
+  const year = Number((await params).year)
+  const prospects = getProspectsByYear(year)
+  if (!prospects.length) notFound()
 
-  const prospects = getProspectsByYear(yearNum)
-  if (prospects.length === 0) notFound()
-
-  const positionGroups = Array.from(new Set(prospects.map((p) => p.position))).sort()
+  const graded = prospects.filter((p) => p.grade > 0).length
+  const otherYears = getAvailableYears().filter((y) => y !== year)
 
   return (
-    <div className="page-container py-10">
-      {/* Header */}
-      <div className="mb-8 pb-8 border-b border-navy-500">
-        <span className="section-label">{year} NFL Draft</span>
-        <h1 className="section-heading mt-1">Draft Class Big Board</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          {prospects.length} prospects &middot; {positionGroups.length} positions &middot; Sorted by overall grade
-        </p>
-      </div>
-
-      <ProspectsGrid prospects={prospects} />
+    <div className="wrap pt-8">
+      <h1 className="headline text-[40px] sm:text-[54px]">{year} Big Board</h1>
+      <p className="mb-6 mt-2 text-[16px] text-soft">
+        {graded === 0
+          ? `${prospects.length} prospects, in alphabetical order. They'll be ranked as grades come in.`
+          : graded < prospects.length
+          ? `${graded} of ${prospects.length} prospects graded so far.`
+          : `${prospects.length} prospects, ranked by grade.`}
+        {otherYears.map((y) => (
+          <Link key={y} href={`/prospects/${y}`} className="ml-3 font-semibold text-maroon hover:underline">{y} board</Link>
+        ))}
+      </p>
+      <Board prospects={prospects.map(summarize)} positions={groupByPosition(prospects).map(([p]) => p)} />
     </div>
   )
 }
