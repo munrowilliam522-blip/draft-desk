@@ -1,36 +1,39 @@
 import type { Metadata } from 'next'
-import { Roboto } from 'next/font/google'
+import { Archivo, Source_Serif_4 } from 'next/font/google'
 import './globals.css'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import Ticker from '@/components/Ticker'
+import { getCurrentYear } from '@/lib/prospects'
+import { SITE_NAME } from '@/lib/site'
 
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '900'],
-  variable: '--font-roboto',
-  display: 'swap',
-})
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
+const serif = Source_Serif_4({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--font-serif', display: 'swap' })
+
+const year = getCurrentYear()
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
-  title: {
-    default: 'DraftDesk — 2027 NFL Draft Scouting',
-    template: '%s | DraftDesk',
-  },
-  description: 'In-depth 2027 NFL Draft scouting reports, prospect grades, and draft analysis.',
-  keywords: ['NFL Draft', 'scouting report', '2027 NFL Draft', 'draft grades', 'prospects'],
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'DraftDesk',
-  },
+  metadataBase: host ? new URL(`https://${host}`) : undefined,
+  title: { default: `${SITE_NAME}: ${year} NFL Draft scouting reports`, template: `%s | ${SITE_NAME}` },
+  description: `Scouting reports, grades and the big board for the ${year} NFL Draft.`,
+  openGraph: { type: 'website', locale: 'en_US', siteName: SITE_NAME },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={roboto.variable}>
-      <body className="flex min-h-screen flex-col bg-gray-100">
-        <Navbar />
-        <main className="flex-1">{children}</main>
+    <html lang="en" className={`${archivo.variable} ${serif.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://a.espncdn.com" />
+      </head>
+      <body>
+        <a href="#main" className="absolute left-2 top-2 z-30 -translate-y-20 bg-white px-3 py-2 focus:translate-y-0">
+          Skip to content
+        </a>
+        <Ticker />
+        <Header />
+        <main id="main" className="min-h-[60vh]">{children}</main>
         <Footer />
       </body>
     </html>

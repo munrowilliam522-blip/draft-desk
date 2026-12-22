@@ -1,33 +1,29 @@
 import type { Metadata } from 'next'
-import { getAllPosts } from '@/lib/blog'
-import BlogCard from '@/components/BlogCard'
+import Link from 'next/link'
+import { StoryRow } from '@/components/StoryCard'
+import { getAllPosts, postToStory } from '@/lib/blog'
+import { getCurrentYear } from '@/lib/prospects'
 
 export const metadata: Metadata = {
-  title: 'NFL Draft Analysis',
-  description: 'In-depth NFL Draft analysis, big board breakdowns, positional rankings, and prospect deep-dives.',
+  title: 'Articles',
+  description: 'NFL Draft analysis, rankings and features.',
 }
 
 export default function BlogPage() {
   const posts = getAllPosts()
-
   return (
-    <div className="page-container py-10">
-      <div className="mb-10 pb-8 border-b border-navy-500">
-        <span className="section-label">Editorial</span>
-        <h1 className="section-heading mt-1">Draft Analysis</h1>
-        <p className="mt-2 text-sm text-slate-400 max-w-2xl">
-          Big board updates, positional rankings, scheme fits, and everything else you need to
-          understand the draft.
-        </p>
-      </div>
-
+    <div className="wrap pt-8">
+      <h1 className="headline text-[40px] sm:text-[54px]">Articles</h1>
       {posts.length === 0 ? (
-        <p className="text-slate-500">No posts yet. Check back soon.</p>
+        <p className="mt-4 font-serif text-[19px]">
+          Nothing here yet.{' '}
+          <Link href={`/prospects/${getCurrentYear()}`} className="text-maroon underline underline-offset-4">
+            See the {getCurrentYear()} board
+          </Link>
+        </p>
       ) : (
-        <div className="max-w-4xl">
-          {posts.map((post) => (
-            <BlogCard key={post.slug} post={post} />
-          ))}
+        <div className="mt-6 max-w-[820px] divide-y divide-rule border-t-[3px] border-ink">
+          {posts.map((p) => <StoryRow key={p.slug} story={postToStory(p)} />)}
         </div>
       )}
     </div>
