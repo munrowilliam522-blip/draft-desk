@@ -7,32 +7,17 @@ import { getCurrentYear, getProspectsByYear, groupByPosition, reportToStory } fr
 import { POSITION_NAMES, formatGrade } from '@/lib/site'
 import type { Prospect } from '@/lib/types'
 
-/** The front page before anything is published: one position group standing shoulder to shoulder. */
-function Lineup({ year, position, players, total }: { year: number; position: string; players: Prospect[]; total: number }) {
+/** Opens the front page until a report or article is published. */
+function BoardIntro({ year, total }: { year: number; total: number }) {
   return (
-    <section>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-        <h1 className="headline max-w-[15em] text-[36px] sm:text-[54px]">
-          The {year} NFL Draft board: {total} prospects to know
-        </h1>
-        <Link href={`/prospects/${year}`} className="pb-2 text-[16px] font-semibold text-maroon hover:underline">
-          See the full board
-        </Link>
-      </div>
-      <ul className="mt-6 grid grid-cols-2 gap-px bg-white sm:grid-cols-4">
-        {players.slice(0, 4).map((p) => (
-          <li key={p.slug}>
-            <Link href={p.href} className="group block">
-              <Headshot photo={p.headshot} name={p.name} sizes="(min-width: 640px) 25vw, 50vw" className="aspect-[4/5] w-full sm:aspect-square" priority />
-              <span className="block bg-ink px-3 py-3 text-white group-hover:bg-maroon">
-                <span className="cond block text-[21px] font-bold leading-tight sm:text-[24px]">{p.name}</span>
-                <span className="text-[14px]">{[position, p.school].filter(Boolean).join(', ')}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+      <h1 className="headline max-w-[15em] text-[36px] sm:text-[54px]">
+        The {year} NFL Draft board: {total} prospects to know
+      </h1>
+      <Link href={`/prospects/${year}`} className="pb-2 text-[16px] font-semibold text-maroon hover:underline">
+        See the full board
+      </Link>
+    </div>
   )
 }
 
@@ -111,13 +96,12 @@ export default function HomePage() {
           </div>
         </>
       ) : (
-        groups[0] && <Lineup year={year} position={groups[0][0]} players={groups[0][1]} total={prospects.length} />
+        <BoardIntro year={year} total={prospects.length} />
       )}
 
       {/* Small groups share a row instead of each leaving one half empty. */}
-      <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 lg:grid-cols-6">
-        {/* Without stories, the first group is already the lead. */}
-        {groups.slice(lead || groups[0]?.[1].length > 4 ? 0 : 1).map(([position, players]) => (
+      <div className={`${lead ? 'mt-14' : 'mt-8'} grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 lg:grid-cols-6`}>
+        {groups.map(([position, players]) => (
           <section key={position} className={SPAN[Math.min(players.length, 6)]}>
             <div className="section-head flex items-baseline justify-between gap-4">
               <h2>{POSITION_NAMES[position] ?? position}</h2>
