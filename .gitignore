@@ -35,3 +35,6 @@ yarn-error.log*
 
 # Claude Code
 .claude/
+
+# Web-sized photos, rebuilt from public/images
+public/_img/

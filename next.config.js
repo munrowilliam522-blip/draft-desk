@@ -1,14 +1,14 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  images: {
-    unoptimized: true,
-    remotePatterns: [
+module.exports = {
+  // Photos are sized by scripts/images.mjs, so Vercel's metered image optimizer is never used.
+  images: { unoptimized: true },
+  async headers() {
+    return [
       {
-        protocol: 'https',
-        hostname: '**',
+        // File names contain a hash of the photo, so browsers can keep them for good.
+        source: '/_img/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-    ],
+    ]
   },
 }
-
-module.exports = nextConfig
