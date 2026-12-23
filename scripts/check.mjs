@@ -2,13 +2,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
-import { POSITIONS, cleanUrl, normalizeHeight, normalizePosition } from '../lib/rules.mjs'
+import { POSITIONS, cleanUrl, normalizeHeight, normalizePosition, profilePhotoNames } from '../lib/rules.mjs'
 
 const errors = []
 const gaps = []
 const imageFile = (url) => path.join('public', url.startsWith('/') ? url : `images/${url}`)
-const hasImage = (slug) =>
-  fs.existsSync('public/images') && fs.readdirSync('public/images').some((f) => f.replace(/\.\w+$/, '') === slug)
+const hasImage = (names) =>
+  fs.existsSync('public/images') && fs.readdirSync('public/images').some((f) => names.includes(f.replace(/\.\w+$/, '').toLowerCase()))
 
 function read(file) {
   try {
@@ -46,7 +46,7 @@ for (const year of fs.readdirSync('content/prospects').filter((d) => /^\d{4}$/.t
     const missing = [
       !data.school && 'school', !data.grade && 'grade', !data.height && 'height', !data.weight && 'weight',
       !data.bio && 'bio', !data.stats?.length && 'stats', !content.trim() && 'report',
-      !data.imageUrl && !hasImage(slug) && 'headshot',
+      !data.imageUrl && !hasImage(profilePhotoNames(String(data.name ?? slug))) && 'headshot',
     ].filter(Boolean)
     if (missing.length) gaps.push(`  ${String(data.name ?? slug).padEnd(26)} ${missing.join(', ')}`)
   }

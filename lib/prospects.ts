@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 import type { Prospect, ProspectSummary, Story } from './types'
-import { POSITIONS, clean, normalizeHeight, normalizePosition } from './rules.mjs'
+import { POSITIONS, clean, normalizeHeight, normalizePosition, profilePhotoNames } from './rules.mjs'
 import { findPhoto, resolvePhoto } from './images'
 import { excerpt, parseReport } from './report'
 
@@ -59,7 +59,7 @@ function load(year: string, file: string): Prospect {
     date: toDateString(data.date),
     author: text('author'),
     stats: Array.isArray(data.stats) ? data.stats : [],
-    headshot: resolvePhoto(data.imageUrl) ?? findPhoto(slug),
+    headshot: resolvePhoto(data.imageUrl) ?? findPhoto(...profilePhotoNames(text('name') ?? slug)),
     photo: resolvePhoto(data.cardImageUrl) ?? findPhoto(`${slug}-2`, `${slug}-action`),
     photoCaption: text('photoCaption'),
     hasReport: Boolean(body || traits.length),

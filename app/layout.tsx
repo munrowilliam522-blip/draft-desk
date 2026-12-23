@@ -24,9 +24,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${serif.variable}`}>
-      <head>
-        <link rel="preconnect" href="https://a.espncdn.com" />
-      </head>
       <body>
         <a href="#main" className="absolute left-2 top-2 z-30 -translate-y-20 bg-white px-3 py-2 focus:translate-y-0">
           Skip to content

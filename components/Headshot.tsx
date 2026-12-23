@@ -25,11 +25,11 @@ export default function Headshot({ photo, name, sizes, className = '', priority,
   }, [])
 
   // Uploaded portraits usually have a white background: multiply blends it into the grey plate.
-  // They're also taller than ESPN's, so the crop sits lower to keep the whole face.
+  // On tall ones the crop sits lower to keep the whole face.
   const portrait = photo?.width && photo.height && photo.height > photo.width
   const fit = `${portrait ? 'object-[50%_38%]' : 'object-top'} ${photo?.blur ? 'mix-blend-multiply' : ''}`
 
-  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
+  const initials = name.split(/\s+/).slice(0, 2).map((w) => w.replace(/^\W+/, '')[0]).join('')
 
   return (
     <span className={`relative flex items-center justify-center overflow-hidden bg-plate ${className}`}>

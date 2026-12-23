@@ -26,11 +26,11 @@ Nothing you've already written is replaced unless you add `--force`. Use `--year
 
 Put the original in `public/images`, at any size. Smaller copies are made on every build.
 
-- `dante-moore.jpg` becomes the headshot on Dante Moore's page.
-- `dante-moore-2.jpg` becomes the action photo on the report and front page.
+- `austinsimmons_profile.png` becomes the headshot on Austin Simmons's page: first and last name, no spaces or punctuation, then `_profile`.
+- `austin-simmons-2.jpg` becomes the action photo on the report and front page.
 - Any other name works too: set `imageUrl`, `cardImageUrl` or `coverImage` to the file name or a web link.
 
-ESPN headshot links are requested at the size needed. Other web links load as they are, so a file in `public/images` is faster.
+Until a photo is added, the player's initials show instead. Web links load as they are, so a file in `public/images` is faster.
 
 ## Write by hand
 

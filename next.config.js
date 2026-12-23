@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
-  // Photos are sized by scripts/images.mjs and by ESPN, so Vercel's metered image optimizer is never used.
+  // Photos are sized by scripts/images.mjs, so Vercel's metered image optimizer is never used.
   images: { unoptimized: true },
   async headers() {
     return [
